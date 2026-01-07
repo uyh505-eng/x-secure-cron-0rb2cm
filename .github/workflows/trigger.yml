@@ -1,0 +1,19 @@
+name: Trigger Vercel Cron V3
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *' # Every hour (00:00, 01:00, etc.)
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hit Vercel Endpoint
+        env:
+          CRON_URL: ${{ secrets.CRON_URL }}
+        run: |
+          if [ -z "$CRON_URL" ]; then
+            echo "ERROR: CRON_URL secret not found!"
+            exit 1
+          fi
+          curl -m 30 -X GET "$CRON_URL/api/cron"
+          echo "Successfully triggered V3 at $(date)"
